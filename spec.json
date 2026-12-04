@@ -1,0 +1,297 @@
+{
+ "pid": 2584,
+ "code": "S3-SOP-031",
+ "title": "商机撮合 SOP 模板配置（6 步，全部虚构）",
+ "engine_rel": "pkg/engine.py",
+ "render_rel": "pkg/render.py",
+ "extras": "extras",
+ "csv": "sop_expected.csv",
+ "coverage_csv": "coverage.csv",
+ "md": "sop_matchmaking.md",
+ "id_col": "step_id",
+ "cols": [
+  "step_id",
+  "step_name",
+  "role",
+  "support",
+  "tmode",
+  "sla_value",
+  "sla_unit",
+  "sla_desc",
+  "output_count",
+  "checklist_count",
+  "escalation",
+  "cat",
+  "expected_due",
+  "expected_outputs"
+ ],
+ "scale": "6 个步骤 / 6 类情形 / 4 条话术（需求方版2 + 供给方版2）/ 流程 6 节点 5 边 / CSV 6 行 14 列",
+ "intro": "本包为「商机撮合 SOP 模板配置」交付物：可导入发布的模板配置 `docs/matchmaking.json`（触发 opportunity.created、绑定 opportunity、主责岗位会员经理、6 个步骤，每步含时限口径与推算截止、必填输出、2~4 条检查项、escalation=remind_only）+ 步骤说明文档 `docs/sop_matchmaking.md` + 双方话术 `docs/scripts.md` 与 `docs/scripts.csv` + 步骤定义 `docs/steps.json` + 集成测试。全部内容为**虚构**，不含任何真实企业或个人信息。",
+ "coverage_title": "6 类情形覆盖对照表",
+ "nondeterministic_note": "步骤、话术与时限为手写固定常量；截止时刻由纯 naive datetime 推算（不依赖系统 tzdata）；同一脚本在任何机器重跑产出字节级一致（已在 Windows 与 Ubuntu 两侧核对 sha256）",
+ "fiction": "岗位、企业、金额与时间均为虚构；用业务示例均为构造数据，不含真实个人或企业信息；交付物中不出现客户名称。",
+ "roles": [
+  "会员经理",
+  "撮合专员",
+  "商机负责人"
+ ],
+ "sla": {
+  "work": [
+   9,
+   18
+  ],
+  "workdays_only": true
+ },
+ "scripts": [
+  {
+   "id": "T01",
+   "side": "需求方",
+   "scene": "首次联系",
+   "channel": "电话",
+   "vars": [
+    "企业名称",
+    "联系人",
+    "对接人"
+   ]
+  },
+  {
+   "id": "T02",
+   "side": "供给方",
+   "scene": "首次联系",
+   "channel": "电话",
+   "vars": [
+    "企业名称",
+    "联系人",
+    "对接人"
+   ]
+  },
+  {
+   "id": "T03",
+   "side": "需求方",
+   "scene": "引荐确认",
+   "channel": "企业微信",
+   "vars": [
+    "企业名称",
+    "联系人",
+    "对接人",
+    "时段"
+   ]
+  },
+  {
+   "id": "T04",
+   "side": "供给方",
+   "scene": "引荐确认",
+   "channel": "企业微信",
+   "vars": [
+    "企业名称",
+    "联系人",
+    "对接人",
+    "时段"
+   ]
+  }
+ ],
+ "flow": {
+  "nodes": [
+   [
+    "N1",
+    "需求受理"
+   ],
+   [
+    "N2",
+    "匹配复核"
+   ],
+   [
+    "N3",
+    "双方意愿确认"
+   ],
+   [
+    "N4",
+    "引荐或约见"
+   ],
+   [
+    "N5",
+    "对接后回访"
+   ],
+   [
+    "N6",
+    "结项记录"
+   ]
+  ],
+  "edges": [
+   [
+    "N1",
+    "N2",
+    "需求卡字段完整且可见范围已设置"
+   ],
+   [
+    "N2",
+    "N3",
+    "至少采纳 1 家候选方"
+   ],
+   [
+    "N3",
+    "N4",
+    "需求方与供给方确认时间均已填写"
+   ],
+   [
+    "N4",
+    "N5",
+    "约见记录已留存"
+   ],
+   [
+    "N5",
+    "N6",
+    "回访完成并给出下一步判定"
+   ]
+  ]
+ },
+ "rules": [
+  "触发 event=opportunity.created；绑定对象 opportunity；主责岗位会员经理",
+  "6 个步骤：需求受理 / 匹配复核 / 双方意愿确认 / 引荐或约见 / 对接后回访 / 结项记录",
+  "时限口径三类不混用：work（工作日 8 小时/日）/ natural（自然日 24 小时）/ none（无固定时限）",
+  "第③步完成门禁：需求方确认时间与供给方确认时间两项都填才能完成",
+  "升级方式全部 remind_only：升级由商机阶段 SLA 负责，本模板只提醒不升级，避免重复通知",
+  "结项结果枚举：成交 / 未成交（含原因）/ 搁置；满意度 1–5 整数；成交金额以分为单位整数",
+  "话术需求方版与供给方版各一版，均含 {企业名称} 变量；双方同意前不交换联系方式"
+ ],
+ "deliverables": [
+  [
+   "docs/matchmaking.json",
+   "可导入发布的模板配置（触发 opportunity.created、6 步、escalation 全 remind_only）"
+  ],
+  [
+   "docs/sop_matchmaking.md",
+   "步骤说明文档（每步岗位/时限口径/推算截止/必填输出/检查项）"
+  ],
+  [
+   "docs/scripts.md",
+   "双方话术文本（需求方版 2 条 + 供给方版 2 条，含 {企业名称} 变量）"
+  ],
+  [
+   "docs/scripts.csv",
+   "话术表（machine-readable）"
+  ],
+  [
+   "docs/steps.json",
+   "步骤定义（machine-readable，含完成门禁字段）"
+  ],
+  [
+   "docs/sop_expected.csv",
+   "步骤与时限期望表（6 行 14 列）"
+  ],
+  [
+   "docs/coverage.csv",
+   "6 类情形覆盖对照表"
+  ],
+  [
+   "tools/sop_lint.py",
+   "配置检查器（sop-lint，0 error / 0 warn 才允许发布）"
+  ],
+  [
+   "tests/test_lint.py",
+   "AC1 反向用例：8 类非法配置逐类断言必须报出对应 error code"
+  ],
+  [
+   "tests/test_integration.py",
+   "AC2/AC3/AC4 集成测试（事件生成实例、双确认门禁、escalation 配置）"
+  ]
+ ],
+ "mutations": [
+  [
+   "M1 第③步门禁去掉供给方确认时间",
+   "COMPLETION_GATES = {\"S03\": [\"demand_confirm_at\", \"supply_confirm_at\"]}",
+   "COMPLETION_GATES = {\"S03\": [\"demand_confirm_at\"]}"
+  ],
+  [
+   "M2 S01 的 escalation 改成 escalate",
+   "escalation=ESCALATION_REMIND_ONLY)",
+   "escalation=\"escalate\")"
+  ],
+  [
+   "M3 允许的 escalation 集合放宽",
+   "ALLOWED_ESCALATION = [\"remind_only\"]",
+   "ALLOWED_ESCALATION = [\"remind_only\", \"escalate\"]"
+  ],
+  [
+   "M4 第③步时限 3 个工作日改成 2 个工作日",
+   "tmode=\"workday\", sla=3, sla_desc=\"3 个工作日内完成首次联系并取得双方确认\"",
+   "tmode=\"workday\", sla=2, sla_desc=\"3 个工作日内完成首次联系并取得双方确认\""
+  ],
+  [
+   "M5 S04 改成工作日口径（7 个自然日→7 个工作日）",
+   "tmode=\"natural\", sla=7",
+   "tmode=\"workday\", sla=7"
+  ],
+  [
+   "M6 第一步不派给商机负责会员经理",
+   "assignee=owner if i == 0 else \"\",",
+   "assignee=\"\","
+  ],
+  [
+   "M7 触发事件改成 opportunity.updated",
+   "TRIGGER_EVENT = \"opportunity.created\"",
+   "TRIGGER_EVENT = \"opportunity.updated\""
+  ],
+  [
+   "M8 S05 检查项删到 1 条",
+   "\"是否在约见后 30 个自然日内完成回访\",\n                    \"进展说明是否已记录\"",
+   "\"是否在约见后 30 个自然日内完成回访\""
+  ],
+  [
+   "M9 sop-lint 对所有配置都返回无错误（AC1 的正向判据失效）",
+   "    E, W = [], []\n    trg = tpl.get(\"trigger\") or {}",
+   "    E, W = [], []\n    return E, W\n    trg = tpl.get(\"trigger\") or {}"
+  ],
+  [
+   "M10 publish 无条件返回成功（AC1 的发布门禁失效）",
+   "    E, W = lint_template(tpl)\n    if E:\n        return False, \"lint_failed\", \"%d error / %d warn\" % (len(E), len(W))",
+   "    E, W = lint_template(tpl)\n    if False:\n        return False, \"lint_failed\", \"%d error / %d warn\" % (len(E), len(W))"
+  ]
+ ],
+ "acs": [
+  [
+   "AC1",
+   "sop-lint 检查通过，导入后可以成功发布",
+   "对 docs/matchmaking.json 跑 sop-lint，断言 errors=0 且 warnings=0；再把该 JSON 读回传入 publish，断言 ok=True、code=published 且 version 与文件内一致。反向：8 类非法配置（事件类型错/绑定错/缺字段/检查项 1 条/escalation 非 remind_only/话术缺 {企业名称}/话术残留变量/步骤 id 重复）逐类断言必须报出对应 error code，证明 lint 不是恒为 0 命中",
+   "python tools/sop_lint.py --spec docs/matchmaking.json && python tools/verify.py   # 看 V01~V06",
+   [
+    "[PASS] [AC1]",
+    "[FAIL] [AC1]"
+   ]
+  ],
+  [
+   "AC2",
+   "集成测试：虚构的 opportunity.created 事件生成实例，第一步派给商机负责会员经理",
+   "pytest -k ac2 的四个用例真实通过；断言 on_event 返回实例的 steps[0].assignee 等于事件里的 owner_member_manager、steps[0].status=pending、其余步 assignee 为空。反向：owner 缺失抛 owner_member_manager_missing、事件类型不符抛 event_mismatch",
+   "python -m pytest tests -k ac2 -v   # 期望 4 passed",
+   [
+    "[PASS] [AC2]",
+    "[FAIL] [AC2]"
+   ]
+  ],
+  [
+   "AC3",
+   "第③步缺少任一方确认时间时无法完成（测试）",
+   "pytest -k ac3 的四个情形逐个断言：只填需求方（拒绝）/ 只填供给方（拒绝）/ 都不填（拒绝）/ 都填（通过）；拒绝时 code=missing_required_fields 且步骤状态仍为 pending；并断言门禁字段恰好等于 COMPLETION_GATES['S03'] 的两项",
+   "python -m pytest tests -k ac3 -v   # 期望 5 passed",
+   [
+    "[PASS] [AC3]",
+    "[FAIL] [AC3]"
+   ]
+  ],
+  [
+   "AC4",
+   "所有步骤的 escalation 均为 remind_only（配置断言测试）",
+   "遍历 STEPS 与 docs/matchmaking.json 的 steps，断言每步 escalation 均为 remind_only；断言允许集合恰为 ['remind_only']（放宽即报错）；反向：在副本里把任一步改成 escalate 后 lint 必须报 E10",
+   "python -m pytest tests -k ac4 -v   # 期望 4 passed",
+   [
+    "[PASS] [AC4]",
+    "[FAIL] [AC4]"
+   ]
+  ]
+ ],
+ "deps": [
+  "Python 3.11+（标准库即可，无第三方依赖）",
+  "可选：pytest 7+ 用于跑 tests/（不装也能用 tools/verify.py 复核 AC）"
+ ]
+}

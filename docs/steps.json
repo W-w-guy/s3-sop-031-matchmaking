@@ -1,0 +1,155 @@
+{
+ "roles": [
+  "会员经理",
+  "撮合专员",
+  "商机负责人"
+ ],
+ "base": "2026-05-06T10:00",
+ "sla_unit": {
+  "workday": "工作日",
+  "natural": "自然日",
+  "none": "—"
+ },
+ "owner_role": "会员经理",
+ "trigger": "opportunity.created",
+ "bind": "opportunity",
+ "steps": [
+  {
+   "id": "S01",
+   "name": "需求受理",
+   "role": "会员经理",
+   "support": [
+    "撮合专员"
+   ],
+   "tmode": "workday",
+   "sla": 1,
+   "sla_desc": "受理后 1 个工作日内完成",
+   "outputs": [
+    "需求卡：需求类型、行业、区域、预算区间、期望时间",
+    "需求卡字段完整性校验结果",
+    "可见范围：公开 / 仅员工撮合",
+    "敏感需求标记：融资并购类已设为仅员工撮合"
+   ],
+   "checklist": [
+    "需求卡必填字段是否完整",
+    "可见范围是否设置正确",
+    "融资并购等敏感需求是否已设为仅员工撮合"
+   ],
+   "escalation": "remind_only",
+   "gate": []
+  },
+  {
+   "id": "S02",
+   "name": "匹配复核",
+   "role": "会员经理",
+   "support": [
+    "撮合专员"
+   ],
+   "tmode": "workday",
+   "sla": 2,
+   "sla_desc": "2 个工作日内完成匹配复核",
+   "outputs": [
+    "采纳的候选方（至少 1 家，含匹配依据）",
+    "未采纳候选方的排除原因"
+   ],
+   "checklist": [
+    "是否至少采纳 1 家候选方",
+    "采纳是否写明匹配依据",
+    "未采纳的候选方是否写明排除原因"
+   ],
+   "escalation": "remind_only",
+   "gate": []
+  },
+  {
+   "id": "S03",
+   "name": "双方意愿确认",
+   "role": "会员经理",
+   "support": [
+    "撮合专员"
+   ],
+   "tmode": "workday",
+   "sla": 3,
+   "sla_desc": "3 个工作日内完成首次联系并取得双方确认",
+   "outputs": [
+    "需求方确认时间（demand_confirm_at）",
+    "供给方确认时间（supply_confirm_at）",
+    "首次联系记录：渠道与联系时间"
+   ],
+   "checklist": [
+    "需求方与供给方确认时间两项是否都填",
+    "双方同意前是否未交换联系方式",
+    "首次联系是否在 3 个工作日内"
+   ],
+   "escalation": "remind_only",
+   "gate": [
+    "demand_confirm_at",
+    "supply_confirm_at"
+   ]
+  },
+  {
+   "id": "S04",
+   "name": "引荐或约见",
+   "role": "会员经理",
+   "support": [
+    "撮合专员"
+   ],
+   "tmode": "natural",
+   "sla": 7,
+   "sla_desc": "双方确认后 7 个自然日内完成引荐或约见",
+   "outputs": [
+    "形式：一对一引荐 / 沙龙 / 闭门会",
+    "约见时间",
+    "约见记录：参与方与议题"
+   ],
+   "checklist": [
+    "形式是否在三种之内",
+    "约见时间是否落在双方确认后 7 个自然日内",
+    "约见记录是否已留存"
+   ],
+   "escalation": "remind_only",
+   "gate": []
+  },
+  {
+   "id": "S05",
+   "name": "对接后回访",
+   "role": "会员经理",
+   "support": [],
+   "tmode": "natural",
+   "sla": 30,
+   "sla_desc": "约见后 30 个自然日内完成回访",
+   "outputs": [
+    "进展说明",
+    "是否进入下一阶段的判定"
+   ],
+   "checklist": [
+    "是否在约见后 30 个自然日内完成回访",
+    "进展说明是否已记录"
+   ],
+   "escalation": "remind_only",
+   "gate": []
+  },
+  {
+   "id": "S06",
+   "name": "结项记录",
+   "role": "会员经理",
+   "support": [
+    "商机负责人"
+   ],
+   "tmode": "none",
+   "sla": null,
+   "sla_desc": "无固定时限：由结项动作触发",
+   "outputs": [
+    "结项结果：成交 / 未成交及原因 / 搁置",
+    "双方满意度 1–5",
+    "成交金额（可选，以分为单位，由员工填写）"
+   ],
+   "checklist": [
+    "结项结果是否在三种之内",
+    "满意度是否为 1–5 的整数",
+    "成交金额是否为整数分（成交时必填）"
+   ],
+   "escalation": "remind_only",
+   "gate": []
+  }
+ ]
+}
