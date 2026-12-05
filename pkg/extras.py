@@ -7,12 +7,26 @@ import engine as E
 from kitlib import tables as T
 
 
-def write_extras(docs):
-    tmp = E.template()
-    p1 = os.path.join(docs, "matchmaking.json")
-    with open(p1, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(tmp, f, ensure_ascii=False, indent=1)
+TEMPLATE_REL = "sop/templates/matchmaking.json"   # 订单【本单范围】点名的路径（正本）
+COPY_REL = "docs/matchmaking.json"                # 包内副本，逐字节复制，保持一致
+
+
+def _dump(path, obj):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(obj, f, ensure_ascii=False, indent=1)
         f.write("\n")
+    return path
+
+
+def write_extras(docs):
+    root = os.path.dirname(docs)
+    tmp = E.template()
+    # 正本写到订单指定路径；docs/ 下保留一份副本，内容逐字节相同（不重新序列化）
+    canon = _dump(os.path.join(root, *TEMPLATE_REL.split("/")), tmp)
+    p1 = os.path.join(docs, "matchmaking.json")
+    with open(canon, "rb") as src, open(p1, "wb") as dst:
+        dst.write(src.read())
 
     rows = [dict(script_id=x["id"], side=x["side"], scene=x["scene"],
                  channel=x["channel"], version=x["version"],
@@ -45,4 +59,4 @@ def write_extras(docs):
                    "owner_role": E.OWNER_ROLE, "trigger": E.TRIGGER_EVENT,
                    "bind": E.BIND_OBJECT, "steps": steps}, f, ensure_ascii=False, indent=1)
         f.write("\n")
-    return [p1, p2, p3, p4]
+    return [canon, p1, p2, p3, p4]

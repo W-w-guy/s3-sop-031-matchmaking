@@ -26,7 +26,7 @@
   "expected_outputs"
  ],
  "scale": "6 个步骤 / 6 类情形 / 4 条话术（需求方版2 + 供给方版2）/ 流程 6 节点 5 边 / CSV 6 行 14 列",
- "intro": "本包为「商机撮合 SOP 模板配置」交付物：可导入发布的模板配置 `docs/matchmaking.json`（触发 opportunity.created、绑定 opportunity、主责岗位会员经理、6 个步骤，每步含时限口径与推算截止、必填输出、2~4 条检查项、escalation=remind_only）+ 步骤说明文档 `docs/sop_matchmaking.md` + 双方话术 `docs/scripts.md` 与 `docs/scripts.csv` + 步骤定义 `docs/steps.json` + 集成测试。全部内容为**虚构**，不含任何真实企业或个人信息。",
+ "intro": "本包为「商机撮合 SOP 模板配置」交付物：可导入发布的模板配置正本位于订单【本单范围】点名的 `sop/templates/matchmaking.json`（触发 opportunity.created、绑定 opportunity、主责岗位会员经理、6 个步骤，每步含时限口径与推算截止、必填输出、2~4 条检查项、escalation=remind_only），包内 `docs/matchmaking.json` 为逐字节相同的副本（sha256 一致，由 V35 断言）。另含步骤说明文档 `docs/sop_matchmaking.md` + 双方话术 `docs/scripts.md` 与 `docs/scripts.csv` + 步骤定义 `docs/steps.json` + 集成测试。全部内容为**虚构**，不含任何真实企业或个人信息。",
  "coverage_title": "6 类情形覆盖对照表",
  "nondeterministic_note": "步骤、话术与时限为手写固定常量；截止时刻由纯 naive datetime 推算（不依赖系统 tzdata）；同一脚本在任何机器重跑产出字节级一致（已在 Windows 与 Ubuntu 两侧核对 sha256）",
  "fiction": "岗位、企业、金额与时间均为虚构；用业务示例均为构造数据，不含真实个人或企业信息；交付物中不出现客户名称。",
@@ -156,8 +156,12 @@
  ],
  "deliverables": [
   [
+   "sop/templates/matchmaking.json",
+   "★订单【本单范围】指定路径：可导入发布的模板配置正本（触发 opportunity.created、6 步、escalation 全 remind_only）"
+  ],
+  [
    "docs/matchmaking.json",
-   "可导入发布的模板配置（触发 opportunity.created、6 步、escalation 全 remind_only）"
+   "上述配置的逐字节相同副本（sha256 一致；供测试与文档引用，不替换正本路径）"
   ],
   [
    "docs/sop_matchmaking.md",
@@ -252,8 +256,8 @@
   [
    "AC1",
    "sop-lint 检查通过，导入后可以成功发布",
-   "对 docs/matchmaking.json 跑 sop-lint，断言 errors=0 且 warnings=0；再把该 JSON 读回传入 publish，断言 ok=True、code=published 且 version 与文件内一致。反向：8 类非法配置（事件类型错/绑定错/缺字段/检查项 1 条/escalation 非 remind_only/话术缺 {企业名称}/话术残留变量/步骤 id 重复）逐类断言必须报出对应 error code，证明 lint 不是恒为 0 命中",
-   "python tools/sop_lint.py --spec docs/matchmaking.json && python tools/verify.py   # 看 V01~V06",
+   "对订单指定路径 sop/templates/matchmaking.json 跑 sop-lint，断言 errors=0 且 warnings=0；并断言该文件与 docs/matchmaking.json 逐字节一致（V34~V36）；再把该 JSON 读回传入 publish，断言 ok=True、code=published 且 version 与文件内一致。反向：8 类非法配置（事件类型错/绑定错/缺字段/检查项 1 条/escalation 非 remind_only/话术缺 {企业名称}/话术残留变量/步骤 id 重复）逐类断言必须报出对应 error code，证明 lint 不是恒为 0 命中",
+   "python tools/sop_lint.py --spec sop/templates/matchmaking.json && python tools/verify.py   # 看 V01~V06、V34~V36",
    [
     "[PASS] [AC1]",
     "[FAIL] [AC1]"

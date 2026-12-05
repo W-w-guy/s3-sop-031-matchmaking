@@ -6,14 +6,14 @@
 
 **原文**：sop-lint 检查通过，导入后可以成功发布
 
-**判定方式**：对 docs/matchmaking.json 跑 sop-lint，断言 errors=0 且 warnings=0；再把该 JSON 读回传入 publish，断言 ok=True、code=published 且 version 与文件内一致。反向：8 类非法配置（事件类型错/绑定错/缺字段/检查项 1 条/escalation 非 remind_only/话术缺 {企业名称}/话术残留变量/步骤 id 重复）逐类断言必须报出对应 error code，证明 lint 不是恒为 0 命中
+**判定方式**：对订单指定路径 sop/templates/matchmaking.json 跑 sop-lint，断言 errors=0 且 warnings=0；并断言该文件与 docs/matchmaking.json 逐字节一致（V34~V36）；再把该 JSON 读回传入 publish，断言 ok=True、code=published 且 version 与文件内一致。反向：8 类非法配置（事件类型错/绑定错/缺字段/检查项 1 条/escalation 非 remind_only/话术缺 {企业名称}/话术残留变量/步骤 id 重复）逐类断言必须报出对应 error code，证明 lint 不是恒为 0 命中
 
-**复核命令**：`python tools/sop_lint.py --spec docs/matchmaking.json && python tools/verify.py   # 看 V01~V06`
+**复核命令**：`python tools/sop_lint.py --spec sop/templates/matchmaking.json && python tools/verify.py   # 看 V01~V06、V34~V36`
 
 **实际输出原文**：
 
 ```
-[PASS] [AC1] V01 sop-lint 对 docs/matchmaking.json 报 0 error / 0 warn 实测 0 error / 0 warn，rc=0
+[PASS] [AC1] V01 sop-lint 对订单指定路径 sop/templates/matchmaking.json 报 0 error / 0 warn 实测 0 error / 0 warn，rc=0
 [PASS] [AC1] V02 导入后发布成功，publish 返回 published 实测 published / version=1.0.0 errors=0 warnings=0
 [PASS] [AC1] V03 落盘 JSON 与引擎导出一致（round-trip 无漂移） 版本 1.0.0 / 6 步 / 4 条话术
 [PASS] [AC1] V04 反向：escalation 改成 escalate 后 lint 报 E10（证明 lint 非恒 0） 实测 ['E10']
@@ -70,7 +70,7 @@
 
 ```
 [PASS] [AC4] V18 引擎 STEPS 全部 6 步 escalation 均为 remind_only 实测 6 步 / 非 remind_only 的步骤 无 / 取值集合 ['remind_only']
-[PASS] [AC4] V19 落盘 matchmaking.json 的 6 个步骤同样全部 remind_only 实测 JSON 步骤 6 个 / 非 remind_only 无 / 取值集合 ['remind_only']
+[PASS] [AC4] V19 落盘 sop/templates/matchmaking.json 的 6 个步骤同样全部 remind_only 实测 JSON 步骤 6 个 / 非 remind_only 无 / 取值集合 ['remind_only']
 [PASS] [AC4] V20 允许的 escalation 集合恰为 ['remind_only']（放宽即判失败） 实测 ALLOWED_ESCALATION=['remind_only']
 [PASS] [AC4] V21 反向：任一步改成 escalate 后 lint 报 E10 实测 ['E10']
 [PASS] [AC4] V22 定向 pytest：4 passed 输出：4 passed / 0 failed（配置断言测试）
@@ -79,5 +79,5 @@
 ## 汇总
 
 ```
-SUMMARY 33/33 PASS
+SUMMARY 37/37 PASS
 ```

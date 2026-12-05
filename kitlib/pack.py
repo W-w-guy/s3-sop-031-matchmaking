@@ -10,7 +10,9 @@ import os
 import sys
 import zipfile
 
-SKIP_DIRS = {"__pycache__", ".git", "report", ".pytest_cache", ".hypothesis",
+# dist/ 是本包自身的产物目录（dist/sop2584.zip）：不进 zip，否则重跑一次就把上一版
+# zip 套进新版 zip，SHA256SUMS 也会因自我引用而恒假。report/ 同为打包时快照，同理跳过。
+SKIP_DIRS = {"__pycache__", ".git", "report", "dist", ".pytest_cache", ".hypothesis",
              "_frames"}
 SKIP_FILES = {"SHA256SUMS.txt"}
 # 不进 SHA256SUMS **但仍在 zip 里**的文件：xlsx 是 zip、条目带本地时间与

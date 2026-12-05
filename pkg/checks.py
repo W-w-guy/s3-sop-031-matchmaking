@@ -54,7 +54,7 @@ def shipped():
 def main():
     # ---------- AC1 sop-lint 检查通过，导入后可以成功发布 ----------
     rc, e, w, _ = _lint()
-    check("[AC1] V01 sop-lint 对 docs/matchmaking.json 报 0 error / 0 warn",
+    check("[AC1] V01 sop-lint 对订单指定路径 sop/templates/matchmaking.json 报 0 error / 0 warn",
           rc == 0 and e == 0 and w == 0, "实测 %d error / %d warn，rc=%d" % (e, w, rc))
 
     tpl = shipped()
@@ -158,7 +158,7 @@ def main():
              sorted({s["escalation"] for s in E.STEPS})))
 
     bad_json = [s["id"] for s in tpl["steps"] if s.get("escalation") != "remind_only"]
-    check("[AC4] V19 落盘 matchmaking.json 的 6 个步骤同样全部 remind_only",
+    check("[AC4] V19 落盘 sop/templates/matchmaking.json 的 6 个步骤同样全部 remind_only",
           bad_json == [] and len(tpl["steps"]) == 6,
           "实测 JSON 步骤 %d 个 / 非 remind_only %s / 取值集合 %s"
           % (len(tpl["steps"]), bad_json or "无",
@@ -242,6 +242,36 @@ def main():
     d2 = {k: (EXPECT_TMODE[k], got_tm.get(k)) for k in EXPECT_TMODE if got_tm.get(k) != EXPECT_TMODE[k]}
     check("[范围] V33 六个步骤时限口径与硬编码期望逐条相同（前 3 步 workday / 后 2 步 natural / "
           "结项 none）", d2 == {}, "不一致 %s" % (d2 or "无"))
+
+    # ---------- 订单指定路径：模板配置必须在 sop/templates/matchmaking.json ----------
+    canon = os.path.join(ROOT, "sop", "templates", "matchmaking.json")
+    has = os.path.isfile(canon)
+    check("[范围] V34 模板配置位于订单【本单范围】指定路径 sop/templates/matchmaking.json",
+          has, "实测 %s" % ("存在，%d bytes" % os.path.getsize(canon) if has else "缺失"))
+    same_bytes = has and open(canon, "rb").read() == open(SHIPPED, "rb").read()
+    check("[范围] V35 正本 sop/templates/matchmaking.json 与副本 docs/matchmaking.json 逐字节一致",
+          bool(same_bytes),
+          "实测 %s" % ("两份 sha256 相同（%d bytes）" % (len(open(canon, "rb").read()) if has else 0)
+                       if same_bytes else "不一致或缺失"))
+    rc_c, e_c, w_c, _ = _lint("sop/templates/matchmaking.json")
+    check("[范围] V36 sop-lint 对订单指定路径报 0 error / 0 warn（不读 docs/ 副本）",
+          rc_c == 0 and e_c == 0 and w_c == 0,
+          "实测 %d error / %d warn，rc=%d" % (e_c, w_c, rc_c))
+
+    # ---------- 跨平台：文本交付文件必须是纯 LF（zip 与 git 树同内容） ----------
+    crlf = []
+    for ln in open(os.path.join(ROOT, "SHA256SUMS.txt"), encoding="utf-8"):
+        ln = ln.strip()
+        if not ln or ln.startswith("#"):
+            continue
+        rel = ln.partition("  ")[2]
+        fp = os.path.join(ROOT, rel)
+        if os.path.isfile(fp) and b"\r" in open(fp, "rb").read():
+            crlf.append(rel)
+    check("[范围] V37 被校验和覆盖的 %d 个文件全部为纯 LF（无 CR，zip 与 git 树一致）"
+          % len([l for l in open(os.path.join(ROOT, "SHA256SUMS.txt"), encoding="utf-8")
+                 if l.strip() and not l.startswith("#")]),
+          crlf == [], "含 CR 的文件 %s" % (crlf or "无"))
 
     # ---------- 数据合规 ----------
     pii = subprocess.run([sys.executable, "tools/pii_scan.py"], cwd=ROOT, env=ENV,

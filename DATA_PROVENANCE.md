@@ -4,14 +4,14 @@
 
 | 项 | 值 |
 | --- | --- |
-| 生成脚本 | `pkg/engine.py`（示例定义与业务规则）+ `tools/gen.py`（写出 docs/） |
+| 生成脚本 | `pkg/engine.py`（示例定义与业务规则）+ `tools/gen.py`（写出 sop/templates/ 与 docs/） |
 | 生成脚本 sha256 | `a540022cf506337d9f935e48f145962f6b6aa46055cc6d78a77a9bd5a35a1573` |
 | 渲染脚本 sha256 | `d40bbe6b521db9937b29149cbed4a3720be5b5843b6dddeddf2f16d30e765a2f` |
 | 随机性 | **无随机**。步骤、话术与时限为手写固定常量；截止时刻由纯 naive datetime 推算（不依赖系统 tzdata）；同一脚本在任何机器重跑产出字节级一致（已在 Windows 与 Ubuntu 两侧核对 sha256） |
 | 种子 | 不适用（无随机数生成器） |
 | 重跑命令 | `python tools/gen.py` |
 | 产出规模 | 6 个步骤 / 6 类情形 / 4 条话术（需求方版2 + 供给方版2）/ 流程 6 节点 5 边 / CSV 6 行 14 列 |
-| PII 扫描 | `python tools/pii_scan.py` → `scanned=41 hits=0`（手机号 / 邮箱 / 身份证 / 银行卡 四类正则） |
+| PII 扫描 | `python tools/pii_scan.py` → `scanned=42 hits=0`（手机号 / 邮箱 / 身份证 / 银行卡 四类正则） |
 
 ## 虚构声明
 

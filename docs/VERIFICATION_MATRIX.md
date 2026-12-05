@@ -7,7 +7,7 @@
 
 | AC | 原文 | 判据（断言编号） | 硬阈值 | 复核命令 |
 | --- | --- | --- | --- | --- |
-| AC1 | sop-lint 检查通过，导入后可以成功发布 | V01~V06 | sop-lint errors=0 且 warnings=0；publish 返回 published；8 类非法配置每类都必须被判出且只报 1 条 error | `python tools/sop_lint.py --spec docs/matchmaking.json && python tools/verify.py   # 看 V01~V06` |
+| AC1 | sop-lint 检查通过，导入后可以成功发布 | V01~V06 | sop-lint errors=0 且 warnings=0；publish 返回 published；8 类非法配置每类都必须被判出且只报 1 条 error | `python tools/sop_lint.py --spec sop/templates/matchmaking.json && python tools/verify.py   # 看 V01~V06、V34~V36` |
 | AC2 | 集成测试：虚构的 opportunity.created 事件生成实例，第一步派给商机负责会员经理 | V07~V11 | steps[0].assignee 恰为事件里的 owner_member_manager；其余 5 步 assignee 全为空；owner 缺失必须拒绝 | `python -m pytest tests -k ac2 -v   # 期望 4 passed` |
 | AC3 | 第③步缺少任一方确认时间时无法完成（测试） | V12~V17 | 只填需求方 / 只填供给方 / 两项都不填 → 三种情形均拒绝且状态保持 pending；两项都填 → 通过 | `python -m pytest tests -k ac3 -v   # 期望 5 passed` |
 | AC4 | 所有步骤的 escalation 均为 remind_only（配置断言测试） | V18~V22 | 6 个步骤 escalation 全为 remind_only；允许集合恰为 ['remind_only']；任一步改 escalate 必须报 E10 | `python -m pytest tests -k ac4 -v   # 期望 4 passed` |
@@ -16,6 +16,8 @@
 
 | 项 | 判据（断言编号） | 硬阈值 |
 | --- | --- | --- |
+| 文本行尾 | V37 | 被 SHA256SUMS 覆盖的全部文件为纯 LF（无 CR），使 zip 内容与 git 树逐字节相同 |
+| 模板配置路径 | V34 / V35 / V36 | 正本位于订单指定路径 `sop/templates/matchmaking.json`；`docs/matchmaking.json` 副本与之逐字节一致；对正本跑 sop-lint 报 0 error / 0 warn |
 | 步骤表 | V23 / V24 | CSV 6 行 14 列，引擎重算与 CSV 全列逐格一致 |
 | 检查项 | V25 | 每步 2~4 条且非空 |
 | 步骤说明文档 | V26 | 6 个步骤小节，每节含负责岗位/时限口径/必填输出/检查项 |

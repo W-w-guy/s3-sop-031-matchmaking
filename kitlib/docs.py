@@ -31,7 +31,7 @@ def acceptance(acs, ver_out):
 
 def provenance(spec, pkg_dir, pii_scanned, pii_hits):
     rows = [
-        ("生成脚本", "`%s`（示例定义与业务规则）+ `tools/gen.py`（写出 docs/）" % spec["engine_rel"]),
+        ("生成脚本", "`%s`（示例定义与业务规则）+ `tools/gen.py`（写出 sop/templates/ 与 docs/）" % spec["engine_rel"]),
         ("生成脚本 sha256", "`%s`" % sha(os.path.join(pkg_dir, "engine.py"))),
         ("渲染脚本 sha256", "`%s`" % sha(os.path.join(pkg_dir, "render.py"))),
         ("随机性", "**无随机**。%s" % spec.get("nondeterministic_note",
@@ -55,7 +55,7 @@ def readme(spec, n_verify):
     L = ["# %s" % spec["title"], "",
          spec.get("intro", "全部数据为**虚构**，用作后续开发的测试期望值。"), "",
          "## 一条命令复跑", "", "```",
-         "python tools/gen.py             # 重新生成 docs/ 下全部交付物",
+         "python tools/gen.py             # 重新生成 sop/templates/ 与 docs/ 下的交付物",
          "python tools/verify.py          # 逐条断言 AC（%d 条），任何一条失败即非零退出" % n_verify,
          "python -m pytest tests -q       # 用例逐条比对 CSV 期望值",
          "python tools/mutate.py          # 变异测试：改坏引擎 %d 处，每处都必须让 verify 变红" % len(spec["mutations"]),

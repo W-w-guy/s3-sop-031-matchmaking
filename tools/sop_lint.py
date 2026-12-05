@@ -2,7 +2,7 @@
 """sop-lint：模板配置检查器。0 error / 0 warn 才允许发布。
 
 用法：
-    python tools/sop_lint.py                  # 检查 docs/matchmaking.json
+    python tools/sop_lint.py                  # 检查 sop/templates/matchmaking.json（订单指定路径）
     python tools/sop_lint.py --spec <file>    # 检查指定文件
     python tools/sop_lint.py --publish        # 0 error 时执行发布并打印版本号
 
@@ -21,7 +21,7 @@ import engine as E  # noqa: E402
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--spec", default=os.path.join("docs", "matchmaking.json"))
+    ap.add_argument("--spec", default="sop/templates/matchmaking.json")
     ap.add_argument("--publish", action="store_true")
     a = ap.parse_args()
     path = a.spec if os.path.isabs(a.spec) else os.path.join(ROOT, a.spec)

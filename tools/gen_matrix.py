@@ -29,6 +29,8 @@ for cid, src, how, cmd, _ in SPEC["acs"]:
                                               THRESH.get(cid, "-"), cmd.replace("|", "\\|")))
 L += ["", "### 范围类判据（工单【本单范围】要求，非 AC 但同属交付完整度）", "",
       "| 项 | 判据（断言编号） | 硬阈值 |", "| --- | --- | --- |",
+      "| 文本行尾 | V37 | 被 SHA256SUMS 覆盖的全部文件为纯 LF（无 CR），使 zip 内容与 git 树逐字节相同 |",
+      "| 模板配置路径 | V34 / V35 / V36 | 正本位于订单指定路径 `sop/templates/matchmaking.json`；`docs/matchmaking.json` 副本与之逐字节一致；对正本跑 sop-lint 报 0 error / 0 warn |",
       "| 步骤表 | V23 / V24 | CSV 6 行 14 列，引擎重算与 CSV 全列逐格一致 |",
       "| 检查项 | V25 | 每步 2~4 条且非空 |",
       "| 步骤说明文档 | V26 | 6 个步骤小节，每节含负责岗位/时限口径/必填输出/检查项 |",

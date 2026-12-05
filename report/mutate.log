@@ -1,0 +1,12 @@
+[OK] 原件必须全绿 rc=0
+[ OK ] M1 第③步门禁去掉供给方确认时间 -> 被抓到 ['SUMMARY 33/37 PASS']
+[ OK ] M2 S01 的 escalation 改成 escalate -> 被抓到 ['SUMMARY 27/37 PASS']
+[ OK ] M3 允许的 escalation 集合放宽 -> 被抓到 ['SUMMARY 31/37 PASS']
+[ OK ] M4 第③步时限 3 个工作日改成 2 个工作日 -> 被抓到 ['SUMMARY 35/37 PASS']
+[ OK ] M5 S04 改成工作日口径（7 个自然日→7 个工作日） -> 被抓到 ['SUMMARY 34/37 PASS']
+[ OK ] M6 第一步不派给商机负责会员经理 -> 被抓到 ['SUMMARY 34/37 PASS']
+[ OK ] M7 触发事件改成 opportunity.updated -> 被抓到 ['[FAIL] 断言器异常 ValueError: event_mismatch: 期望 opportunity.updated，实得 opportunity.created']
+[ OK ] M8 S05 检查项删到 1 条 -> 被抓到 ['SUMMARY 27/37 PASS']
+[ OK ] M9 sop-lint 对所有配置都返回无错误（AC1 的正向判据失效） -> 被抓到 ['SUMMARY 31/37 PASS']
+[ OK ] M10 publish 无条件返回成功（AC1 的发布门禁失效） -> 被抓到 ['SUMMARY 35/37 PASS']
+MUTATION PASS（10/10 被抓到）
